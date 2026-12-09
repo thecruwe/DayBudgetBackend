@@ -1,0 +1,110 @@
+// Схема базы DayBudget. После изменения: npx prisma migrate dev --name <что_изменилось>
+// Деньги храним целыми рублями (Int): фронт работает с целыми суммами.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  budget          BudgetProfile?
+  plannedExpenses PlannedExpense[]
+  debts           Debt[]
+  expenses        Expense[]
+
+  @@map("users")
+}
+
+enum TrackMode {
+  know
+  observe
+}
+
+/// Данные онбординга / настроек бюджета: одна строка на пользователя.
+model BudgetProfile {
+  userId        String    @id @map("user_id") @db.Uuid
+  goals         String[]
+  monthlyIncome Int       @map("monthly_income")
+  raiseExpected Boolean   @default(false) @map("raise_expected")
+  raiseMonth    String?   @map("raise_month")
+  newIncome     Int?      @map("new_income")
+  trackMode     TrackMode @default(know) @map("track_mode")
+  leftover      Int?
+  /// День месяца, когда приходит зарплата (1–31).
+  payday        Int       @default(1)
+  /// IANA-таймзона пользователя: от неё зависит, что такое «сегодня».
+  timezone      String    @default("Europe/Moscow")
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("budget_profiles")
+}
+
+enum PlannedExpenseKind {
+  preset
+  custom
+}
+
+/// Ежемесячные расходы из онбординга: preset — фиксированные категории, custom — свои.
+model PlannedExpense {
+  id         String             @id @default(uuid()) @db.Uuid
+  userId     String             @map("user_id") @db.Uuid
+  kind       PlannedExpenseKind
+  /// Для preset: housing, utilities, groceries, ...
+  category   String?
+  /// Для custom: название, которое ввёл пользователь.
+  label      String?
+  amount     Int
+  isRequired Boolean            @default(true) @map("is_required")
+  /// Порядок в списке, как его ввёл пользователь.
+  position   Int                @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("planned_expenses")
+}
+
+model Debt {
+  id             String @id @default(uuid()) @db.Uuid
+  userId         String @map("user_id") @db.Uuid
+  name           String
+  total          Int
+  monthlyPayment Int    @map("monthly_payment")
+  position       Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("debts")
+}
+
+/// Фактическая трата («Записать трату»).
+model Expense {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  amount    Int
+  category  String?
+  note      String?
+  spentAt   DateTime @map("spent_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // «траты пользователя за период, по времени» — основной запрос дашборда и истории
+  @@index([userId, spentAt, id])
+  @@map("expenses")
+}

@@ -30,6 +30,13 @@ export const listExpensesSchema = z.object({
   cursor: z.string().max(100).optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+  /** Фильтр по категориям через запятую: ?category=groceries,cafe */
+  category: z
+    .string()
+    .max(500)
+    .transform((value) => [...new Set(value.split(',').map((c) => c.trim()).filter(Boolean))])
+    .pipe(z.array(category).max(20))
+    .optional(),
 });
 export type ListExpensesQuery = z.infer<typeof listExpensesSchema>;
 

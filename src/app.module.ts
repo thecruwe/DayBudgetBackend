@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthenticationModule, type Duration } from '@nestjs/authentication';
+import { AccountModule } from './account/account.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BudgetModule } from './budget/budget.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
@@ -23,6 +24,7 @@ import { StatsModule } from './stats/stats.module.js';
     ExpensesModule,
     DashboardModule,
     StatsModule,
+    AccountModule,
   ],
   controllers: [HealthController],
 })

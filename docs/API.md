@@ -21,6 +21,7 @@ CORS разрешён для `http://localhost:5173`: список адресо�
 | 400 | не прошла проверка полей | `{ "message": ["email: Invalid email address", "password: Too small: …"], "error": "Bad Request", "statusCode": 400 }`. `message` — массив строк вида `поле: что не так` |
 | 401 | нет токена, он кривой или истёк | `{ "message": "malformed token", "error": "Unauthorized", "statusCode": 401 }` |
 | 401 | неверный email или пароль (только `/auth/login`) | `{ "message": "Invalid email or password", "errorCode": "invalid_credentials" }` |
+| 403 | неверный текущий пароль при смене пароля или удалении аккаунта | `{ "message": "Wrong password", "errorCode": "wrong_password" }`. Это **не** 401: из аккаунта выходить не нужно, просто покажи «Неверный пароль» |
 | 404 | бюджет ещё не настроен | `{ "message": "Budget is not set up yet", "errorCode": "budget_not_found" }` |
 | 404 | трата не найдена (или она чужая) | `{ "message": "Expense not found", "error": "Not Found", "statusCode": 404 }` |
 | 409 | email уже занят | `{ "message": "Email is already registered", "errorCode": "email_taken" }` |
@@ -68,6 +69,32 @@ CORS разрешён для `http://localhost:5173`: список адресо�
 → `200 { "id": "…", "email": "…", "name": "…" }`
 
 Удобно вызывать при старте приложения: если в localStorage есть токен, этот запрос покажет, чей он и жив ли ещё. `401` значит, что токен нужно удалить и отправить пользователя на вход.
+
+---
+
+## Аккаунт (раздел «Аккаунт» в настройках)
+
+### `PATCH /account`
+```json
+{ "name": "Иван" }
+```
+→ `200 { "id": "…", "email": "…", "name": "Иван" }` — обнови пользователя в сторе. Ошибка: `400` (пустое имя).
+
+### `POST /account/password`
+```json
+{ "currentPassword": "password1", "newPassword": "newpassword1" }
+```
+→ `204`, тела нет. Новый пароль — от 8 символов. Текущий токен продолжает работать, выходить не нужно.
+Ошибки: `400`, `403 wrong_password`.
+
+### `DELETE /account`
+Удаляет аккаунт и **все** данные: бюджет, расходы, долги, траты. Отменить нельзя, поэтому нужен пароль.
+```json
+{ "password": "password1" }
+```
+В axios тело у DELETE передаётся так: `api.delete('/account', { data: { password } })`.
+→ `204`. После этого удали токен и отправь пользователя на лендинг: токен уже не работает (`401`).
+Ошибки: `400`, `403 wrong_password`.
 
 ---
 

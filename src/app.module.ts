@@ -5,6 +5,7 @@ import { BudgetModule } from './budget/budget.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { ExpensesModule } from './expenses/expenses.module.js';
 import { HealthController } from './health.controller.js';
+import { StatsModule } from './stats/stats.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { HealthController } from './health.controller.js';
     BudgetModule,
     ExpensesModule,
     DashboardModule,
+    StatsModule,
   ],
   controllers: [HealthController],
 })

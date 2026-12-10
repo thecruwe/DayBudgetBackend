@@ -88,6 +88,14 @@ export class ExpensesService {
     return result._sum.amount ?? 0;
   }
 
+  /** Все траты за [from, to) без постраничности: для статистики периода (за месяц это сотни строк, не больше). */
+  inRange(userId: string, from: Date, to: Date) {
+    return this.prisma.expense.findMany({
+      where: { userId, spentAt: { gte: from, lt: to } },
+      select: { amount: true, category: true, spentAt: true },
+    });
+  }
+
   recent(userId: string, take: number): Promise<ExpenseResponse[]> {
     return this.prisma.expense.findMany({
       where: { userId },

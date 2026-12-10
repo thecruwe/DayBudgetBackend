@@ -193,6 +193,8 @@ CORS разрешён для `http://localhost:5173`: список адресо�
   "availableToday": 61550,
   "spentInPeriod": 450,
   "onTrack": true,
+  "periodLeft": 61550,
+  "tomorrowLimit": null,
   "periodBudget": 62000,
   "monthlyIncome": 100000,
   "requiredExpenses": 33000,
@@ -212,6 +214,8 @@ CORS разрешён для `http://localhost:5173`: список адресо�
 | `spentInPeriod` | потрачено с прошлой зарплаты |
 | `periodBudget` | свободные деньги на весь период: доход − обязательные расходы − платежи по долгам |
 | `onTrack` | `true`, если тратишь не быстрее плана на этот день периода |
+| `periodLeft` | сколько свободных денег осталось до зарплаты: `periodBudget − spentInPeriod`. Может быть отрицательным |
+| `tomorrowLimit` | лимит на завтра, если сегодня больше ничего не тратить: `periodLeft / (daysUntilPayday − 1)`. Для подсказки при перерасходе «завтра лимит станет ≈ …». `null`, если завтра зарплата |
 | `daysUntilPayday` | дней до зарплаты, включая сегодня |
 | `nextPayday`, `periodStart` | дата следующей и прошлой зарплаты (берётся часть до `T`) |
 | `recentExpenses` | 5 последних трат, для блока «Последние траты» |

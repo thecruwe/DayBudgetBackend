@@ -44,10 +44,12 @@ export class ExpensesService {
   }
 
   /** История трат: новые сверху, постранично по курсору. */
-  async list(userId: string, { limit, cursor, from, to }: ListExpensesQuery) {
+  async list(userId: string, { limit, cursor, from, to, category }: ListExpensesQuery) {
     const where: Prisma.ExpenseWhereInput = {
       userId,
       spentAt: { gte: from, lt: to },
+      // пустой список (?category=) — без фильтра
+      category: category?.length ? { in: category } : undefined,
     };
     if (cursor) {
       const after = decodeCursor(cursor);

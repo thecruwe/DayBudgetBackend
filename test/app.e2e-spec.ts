@@ -34,4 +34,12 @@ describe('App (e2e)', () => {
   it('register validates the body', () => {
     return request(app.getHttpServer()).post('/api/auth/register').send({ email: 'nope' }).expect(400);
   });
+
+  it('login is rate limited per email', async () => {
+    const attempt = () => request(app.getHttpServer()).post('/api/auth/login').send({ email: 'x@example.com' });
+    // тело невалидно (нет пароля), поэтому до базы запрос не доходит, но попытка засчитывается
+    for (let i = 0; i < 10; i++) await attempt().expect(400);
+    const blocked = await attempt().expect(429);
+    expect(blocked.body.errorCode).toBe('too_many_requests');
+  });
 });

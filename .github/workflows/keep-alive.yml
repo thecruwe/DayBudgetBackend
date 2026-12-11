@@ -1,0 +1,21 @@
+# Бесплатный Render усыпляет сервис после 15 минут без запросов, и первый запрос потом ждёт ~50 секунд.
+# Пингуем /api/health каждые 10 минут. 750 бесплатных часов Render хватает на работу круглосуточно.
+# /api/health не ходит в базу, поэтому Neon продолжает засыпать и не тратит лимит.
+#
+# Ограничения GitHub: расписание может запускаться с опозданием на несколько минут,
+# а после 60 дней без коммитов в репозитории GitHub его отключает (включается кнопкой во вкладке Actions).
+name: Keep alive
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping health
+        # адрес можно поменять в Settings → Secrets and variables → Actions → Variables: API_HEALTH_URL
+        run: curl --fail --silent --show-error --max-time 90 --retry 2 "${{ vars.API_HEALTH_URL || 'https://daybudgetbackend.onrender.com/api/health' }}"

@@ -41,4 +41,18 @@ export class UsersRepository {
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
     await this.prisma.user.update({ where: { id }, data: { passwordHash } });
   }
+
+  async passwordHashOf(id: string): Promise<string | null> {
+    const row = await this.prisma.user.findUnique({ where: { id }, select: { passwordHash: true } });
+    return row?.passwordHash ?? null;
+  }
+
+  updateName(id: string, name: string): Promise<AuthUser> {
+    return this.prisma.user.update({ where: { id }, data: { name }, select: publicFields });
+  }
+
+  /** Удаляет пользователя. Бюджет, расходы, долги и траты удаляются каскадом (onDelete: Cascade в схеме). */
+  async delete(id: string): Promise<void> {
+    await this.prisma.user.deleteMany({ where: { id } });
+  }
 }

@@ -45,6 +45,7 @@ export function dayBudget({ freeMoney, spentBeforeToday, spentToday, daysTotal, 
   const daysPassedInclToday = daysTotal - left + 1;
   // «В пределах плана»: потрачено не больше, чем положено к концу сегодняшнего дня
   const plannedByToday = daysTotal > 0 ? (freeMoney * daysPassedInclToday) / daysTotal : freeMoney;
+  const periodLeft = freeMoney - spentInPeriod;
 
   return {
     dailyLimit,
@@ -53,5 +54,12 @@ export function dayBudget({ freeMoney, spentBeforeToday, spentToday, daysTotal, 
     availableToday: dailyLimit - spentToday,
     spentInPeriod,
     onTrack: spentInPeriod <= plannedByToday,
+    /** Сколько свободных денег осталось до зарплаты с учётом сегодняшних трат. Может быть отрицательным. */
+    periodLeft,
+    /**
+     * Лимит на завтра, если сегодня больше ничего не тратить: остаток периода делится на оставшиеся дни.
+     * null, если завтра зарплата и начнётся новый период.
+     */
+    tomorrowLimit: left > 1 ? Math.max(0, Math.floor(periodLeft / (left - 1))) : null,
   };
 }

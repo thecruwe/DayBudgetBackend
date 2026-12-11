@@ -35,6 +35,8 @@ npm run start:dev           # API на http://localhost:3000/api
 
 ## API
 
+Подробная шпаргалка с телами запросов, ответами и ошибками: [docs/API.md](docs/API.md).
+
 Все маршруты начинаются с `/api`. Кроме отмеченных «публичный», нужен заголовок
 `Authorization: Bearer <accessToken>`. Без него ответ 401.
 

@@ -31,6 +31,20 @@ describe('dayBudget', () => {
     expect(result.onTrack).toBe(false);
   });
 
+  it('predicts tomorrow limit after overspending today', () => {
+    // макет «Перерасход»: лимит 2 000, потрачено 2 340, впереди ещё 15 дней
+    const result = dayBudget({ freeMoney: 52_000, spentBeforeToday: 20_000, spentToday: 2_340, daysTotal: 30, daysLeft: 16 });
+    expect(result.dailyLimit).toBe(2_000);
+    expect(result.availableToday).toBe(-340);
+    expect(result.periodLeft).toBe(29_660);
+    expect(result.tomorrowLimit).toBe(1_977);
+  });
+
+  it('has no tomorrow limit on the last day of the period', () => {
+    const result = dayBudget({ freeMoney: 30_000, spentBeforeToday: 29_000, spentToday: 0, daysTotal: 30, daysLeft: 1 });
+    expect(result.tomorrowLimit).toBeNull();
+  });
+
   it('never returns a negative limit', () => {
     const result = dayBudget({ freeMoney: 1_000, spentBeforeToday: 5_000, spentToday: 100, daysTotal: 30, daysLeft: 10 });
     expect(result.dailyLimit).toBe(0);
